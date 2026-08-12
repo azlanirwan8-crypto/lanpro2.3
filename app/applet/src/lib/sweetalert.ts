@@ -1,57 +1,96 @@
 import Swal from 'sweetalert2';
-import 'animate.css';
+import './sweetalert.css';
+
+const VELZON_BTN = {
+  primary: 'velzon-swal-btn velzon-swal-btn-primary',
+  danger: 'velzon-swal-btn velzon-swal-btn-danger',
+} as const;
+
+const VELZON_ICONS = {
+  delete: 'https://cdn.lordicon.com/gsqxdxog.json',
+  success: 'https://cdn.lordicon.com/lupuorrc.json',
+} as const;
+
+function buildVelzonHtml(
+  iconSrc: string,
+  iconColors: string,
+  iconSize: number,
+  title: string,
+  text: string
+): string {
+  return `
+    <div class="velzon-swal-content mt-3">
+      <lord-icon
+        src="${iconSrc}"
+        trigger="loop"
+        colors="${iconColors}"
+        style="width:${iconSize}px;height:${iconSize}px"
+      ></lord-icon>
+      <div class="mt-4 pt-2 mx-5">
+        <h4>${title}</h4>
+        <p class="velzon-swal-text mx-4 mb-0">${text}</p>
+      </div>
+    </div>
+  `;
+}
+
+const velzonPopupConfig = {
+  customClass: {
+    popup: 'velzon-swal-popup',
+  },
+  buttonsStyling: false,
+  showCloseButton: true,
+  backdrop: true,
+};
 
 export const confirmDeleteAlert = async (
-  title: string = "Apakah Anda Yakin?",
-  text: string = "Data ini akan dihapus secara permanen dan tidak dapat dikembalikan!"
+  title: string = 'Apakah Anda Yakin?',
+  text: string = 'Data ini akan dihapus secara permanen dan tidak dapat dikembalikan!'
 ): Promise<boolean> => {
   const result = await Swal.fire({
-    title,
-    text,
-    icon: 'warning',
+    ...velzonPopupConfig,
+    html: buildVelzonHtml(
+      VELZON_ICONS.delete,
+      'primary:#f7b84b,secondary:#f06548',
+      100,
+      title,
+      text
+    ),
     showCancelButton: true,
     confirmButtonText: 'Ya, Hapus!',
     cancelButtonText: 'Batal',
-    buttonsStyling: false,
     customClass: {
-      confirmButton: 'px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-bold shadow-lg shadow-rose-100 transition-colors cursor-pointer mr-2 mt-2 w-32',
-      cancelButton: 'px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-bold border border-slate-200 transition-colors cursor-pointer mt-2 w-32',
-      popup: 'animate__animated animate__zoomIn border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl shadow-2xl',
-      title: 'text-slate-900 dark:text-slate-100 text-xl font-black mt-2',
-      htmlContainer: 'text-slate-500 dark:text-slate-400 text-sm font-semibold mt-2'
+      ...velzonPopupConfig.customClass,
+      confirmButton: `${VELZON_BTN.primary} me-2 mb-1`,
+      cancelButton: `${VELZON_BTN.danger} mb-1`,
     },
-    showClass: {
-      popup: 'animate__animated animate__zoomIn animate__faster'
-    },
-    hideClass: {
-      popup: 'animate__animated animate__zoomOut animate__faster'
-    }
+    focusConfirm: false,
+    reverseButtons: false,
   });
 
   return result.isConfirmed;
 };
 
 export const showSuccessAlert = (
-  title: string = "Berhasil!",
-  text: string = "Data berhasil dihapus."
+  title: string = 'Berhasil!',
+  text: string = 'Data berhasil dihapus.'
 ) => {
   Swal.fire({
-    title,
-    text,
-    icon: 'success',
-    timer: 2000,
-    showConfirmButton: false,
-    buttonsStyling: false,
+    ...velzonPopupConfig,
+    html: buildVelzonHtml(
+      VELZON_ICONS.success,
+      'primary:#0ab39c,secondary:#405189',
+      120,
+      title,
+      text
+    ),
+    showConfirmButton: true,
+    confirmButtonText: 'Tutup',
     customClass: {
-      popup: 'animate__animated animate__zoomIn border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl shadow-2xl',
-      title: 'text-slate-900 dark:text-slate-100 text-xl font-black mt-2',
-      htmlContainer: 'text-slate-500 dark:text-slate-400 text-sm font-semibold mt-2'
+      ...velzonPopupConfig.customClass,
+      confirmButton: `${VELZON_BTN.primary} mb-1`,
     },
-    showClass: {
-      popup: 'animate__animated animate__zoomIn animate__faster'
-    },
-    hideClass: {
-      popup: 'animate__animated animate__zoomOut animate__faster'
-    }
+    timer: 3500,
+    timerProgressBar: true,
   });
 };
